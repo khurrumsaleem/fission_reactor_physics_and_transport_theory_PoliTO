@@ -211,6 +211,13 @@ write("CR_calibration_1G.ipynb", [
     code(r"""
     import numpy as np
     import matplotlib.pyplot as plt
+    try:
+        import ipywidgets as widgets
+    except ModuleNotFoundError:
+        import piplite
+        await piplite.install('ipywidgets==8.1.7')
+        import ipywidgets as widgets
+    from IPython.display import display
     from scipy.special import j0, j1, jn_zeros
 
     plt.rcParams.update({"figure.figsize": (8, 4.5), "font.size": 11})
@@ -282,13 +289,15 @@ write("CR_calibration_1G.ipynb", [
             ax.grid(alpha=0.25)
         plt.show()
 
-    # Edit these four values and run this cell to redraw the calibration curve.
-    CR_RADIUS = 10.0             # [cm]
-    INSERTION = 210.0            # [cm]
-    DELTA_D = 0.0                # [cm]
-    DELTA_SIGMA_A = 0.005        # [cm^-1]
-
-    calibration_curve(CR_RADIUS, INSERTION, DELTA_D, DELTA_SIGMA_A)
+    controls = {
+        "cr_radius": widgets.FloatSlider(value=10, min=0.5, max=20, step=0.5, description="CR radius [cm]"),
+        "insertion": widgets.FloatSlider(value=210, min=0, max=300, step=10, description="insertion [cm]"),
+        "delta_D": widgets.FloatSlider(value=0, min=-0.01, max=0.01, step=0.001, readout_format=".3f", description="ΔD [cm]"),
+        "delta_Sigma_a": widgets.FloatSlider(value=0.005, min=-0.01, max=0.01, step=0.001, readout_format=".3f", description="ΔΣa [cm⁻¹]"),
+    }
+    ui = widgets.VBox([controls[name] for name in controls])
+    output = widgets.interactive_output(calibration_curve, controls)
+    display(ui, output)
     """),
 ])
 
@@ -315,6 +324,13 @@ write("sensitivity_analysis.ipynb", [
     code(r"""
     import numpy as np
     import matplotlib.pyplot as plt
+    try:
+        import ipywidgets as widgets
+    except ModuleNotFoundError:
+        import piplite
+        await piplite.install('ipywidgets==8.1.7')
+        import ipywidgets as widgets
+    from IPython.display import display
 
     def paired_modes(A):
         values, direct = np.linalg.eig(A)
@@ -366,10 +382,22 @@ write("sensitivity_analysis.ipynb", [
             ax.grid(axis="y", alpha=0.25)
         plt.show()
 
-    # Edit the matrix entries and their relative perturbations [%], then run this cell.
-    a, b, c, d = 60.0, 1.0, 106_959_589.0, 30.0
-    delta_a, delta_b, delta_c, delta_d = 1.0, 0.0, -73.0, 0.0
-    analyze(a, b, c, d, delta_a, delta_b, delta_c, delta_d)
+    controls = {
+        "a": widgets.FloatText(value=60, description="a"),
+        "b": widgets.FloatText(value=1, description="b"),
+        "c": widgets.FloatText(value=106_959_589, description="c"),
+        "d": widgets.FloatText(value=30, description="d"),
+        "delta_a": widgets.FloatSlider(value=1, min=-100, max=100, step=1, description="δa [%]"),
+        "delta_b": widgets.FloatSlider(value=0, min=-100, max=100, step=1, description="δb [%]"),
+        "delta_c": widgets.FloatSlider(value=-73, min=-100, max=100, step=1, description="δc [%]"),
+        "delta_d": widgets.FloatSlider(value=0, min=-100, max=100, step=1, description="δd [%]"),
+    }
+    ui = widgets.HBox([
+        widgets.VBox([controls[k] for k in ("a", "b", "c", "d")]),
+        widgets.VBox([controls[k] for k in ("delta_a", "delta_b", "delta_c", "delta_d")]),
+    ])
+    output = widgets.interactive_output(analyze, controls)
+    display(ui, output)
     """),
     md("""
     Why do we need sensitivity analysis? Well, it is a fundamental tool in
