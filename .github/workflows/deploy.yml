@@ -52,6 +52,11 @@ jobs:
           rm -f .jupyterlite.doit.db
           jupyter lite build \
             --lite-dir . \
+            --contents Ex_RP_PerturbationTheory \
+            --output-dir dist/Ex_RP_PerturbationTheory
+          rm -f .jupyterlite.doit.db
+          jupyter lite build \
+            --lite-dir . \
             --contents Ex_TT_Maxwell_Boltzmann \
             --output-dir dist/Ex_TT_Maxwell_Boltzmann
           rm -f .jupyterlite.doit.db

@@ -8,6 +8,7 @@ No local Python or Jupyter installation is required. Each link always opens the
 latest version published from `main` in a separate JupyterLite environment:
 
 - **[Launch the multigroup-collapsing notebook](https://nicoloabrate.github.io/fission_reactor_physics_and_transport_theory_PoliTO/Ex_RP_multigroup_collapsing/lab/index.html?path=Ex_multigroup_collapsing.ipynb)**
+- **[Launch perturbation theory and sensitivity analysis](https://nicoloabrate.github.io/fission_reactor_physics_and_transport_theory_PoliTO/Ex_RP_PerturbationTheory/lab/index.html?path=SPT_multigroup.ipynb)** — includes the converted MATLAB exercises, 2G collapsing from 70G, and native 70G/120G sensitivity analysis.
 - **[Launch the 1D kinematics and thermalisation notebook](https://nicoloabrate.github.io/fission_reactor_physics_and_transport_theory_PoliTO/Ex_TT_Maxwell_Boltzmann/lab/index.html?path=1D_kinematics_thermalisation.ipynb)**
 - **[Ex_RP_SN_discrete_ordinates: Ex1–Ex4](https://nicoloabrate.github.io/fission_reactor_physics_and_transport_theory_PoliTO/Ex_RP_SN_discrete_ordinates/lab/index.html)** — the four notebooks, `sn_1d.py`, and the `data/` folder are available together in one JupyterLite file browser.
 
@@ -34,6 +35,7 @@ Create a Python environment, then build the exercise you want to preview:
 ```bash
 python -m pip install -r requirements.txt
 jupyter lite serve --contents Ex_RP_multigroup_collapsing --output-dir dist/Ex_RP_multigroup_collapsing
+jupyter lite serve --contents Ex_RP_PerturbationTheory --output-dir dist/Ex_RP_PerturbationTheory
 jupyter lite serve --contents Ex_RP_SN_discrete_ordinates --output-dir dist/Ex_RP_SN_discrete_ordinates
 ```
 
