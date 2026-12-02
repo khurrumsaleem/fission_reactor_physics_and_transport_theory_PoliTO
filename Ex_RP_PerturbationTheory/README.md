@@ -21,10 +21,8 @@ coefficients differ by a factor of two.
 Every requested perturbation is evaluated independently.  The notebooks show
 both the first-order relative coefficient
 
-$$S_P=\frac{P}{k}\frac{\partial k}{\partial P}$$
+$$
+S_P=\frac{P}{k}\frac{\partial k}{\partial P}
+$$
 
 and a direct finite-difference estimate from a newly solved perturbed model.
-
-`create_notebooks.py` regenerates the notebooks from source.  `MGC.py` and the
-two JSON datasets are copied into this directory so the exercise can later be
-built as an isolated JupyterLite site.
