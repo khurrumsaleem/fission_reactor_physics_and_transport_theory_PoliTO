@@ -5,6 +5,7 @@ notebook users are one-based; internal NumPy indices are zero-based.
 """
 
 from dataclasses import dataclass, replace
+from time import perf_counter
 from typing import Optional
 
 import numpy as np
@@ -232,30 +233,71 @@ def apply_relative_perturbation(model, b2, metadata, fraction):
     return perturbed, b2
 
 
+def _operator_difference_spt(model, b2, solution, metadata, fraction, A, F, denominator):
+    """Use perturbed operators and the unperturbed modes; never solve a new mode."""
+    perturbed, b2_perturbed = apply_relative_perturbation(model, b2, metadata, fraction)
+    Ap, Fp = operators(perturbed, b2_perturbed)
+    coefficient = float(solution.adjoint @ (
+        (Fp - F) / fraction - solution.k * (Ap - A) / fraction
+    ) @ solution.phi / denominator)
+    return coefficient, Ap, Fp
+
+
+def numerical_spt(model, b2, solution, parameter, fraction, group=None, to_group=None):
+    """Estimate S_P from operator differences without a perturbed eigenvalue solve."""
+    if fraction == 0.0:
+        raise ValueError("fraction must be non-zero for numerical SPT.")
+    A, F = operators(model, b2)
+    _, _, _, metadata = unit_relative_operator_change(
+        model, b2, parameter, group=group, to_group=to_group
+    )
+    denominator = float(solution.adjoint @ F @ solution.phi)
+    coefficient, _, _ = _operator_difference_spt(
+        model, b2, solution, metadata, fraction, A, F, denominator
+    )
+    return coefficient
+
+
 def evaluate_case(model, b2, solution, parameter, fraction, group=None, to_group=None):
-    """Compare a first-order relative sensitivity with a direct recalculation."""
+    """Compare analytical SPT, operator-difference SPT and direct k differences."""
     if fraction == 0.0:
         raise ValueError("fraction must be non-zero for the direct finite-difference comparison.")
+    start = perf_counter()
     A, F = operators(model, b2)
     dA, dF, label, metadata = unit_relative_operator_change(
         model, b2, parameter, group=group, to_group=to_group
     )
     denominator = float(solution.adjoint @ F @ solution.phi)
     spt = float(solution.adjoint @ (dF - solution.k * dA) @ solution.phi / denominator)
+    analytical_seconds = perf_counter() - start
 
-    perturbed, b2_perturbed = apply_relative_perturbation(model, b2, metadata, fraction)
-    perturbed_solution = solve_direct_adjoint(perturbed, b2_perturbed)
-    relative_dk = perturbed_solution.k / solution.k - 1.0
+    start = perf_counter()
+    numerical, Ap, Fp = _operator_difference_spt(
+        model, b2, solution, metadata, fraction, A, F, denominator
+    )
+    numerical_seconds = perf_counter() - start
+
+    start = perf_counter()
+    # Direct FD requires a new eigenvalue solve; numerical SPT above does not.
+    k_perturbed, _ = _dominant_eigenpair(np.linalg.solve(Ap, Fp))
+    fd_seconds = perf_counter() - start
+    relative_dk = k_perturbed / solution.k - 1.0
     direct = relative_dk / fraction
     return {
         "parameter": label,
         "fraction": fraction,
-        "S_SPT": spt,
-        "S_direct": direct,
-        "relative_difference_percent": 100.0 * (direct / spt - 1.0) if spt != 0.0 else np.nan,
+        "S_analytical": spt,
+        "S_numerical": numerical,
+        "S_FD": direct,
+        "numerical_error": abs(numerical - spt),
+        "FD_error": abs(direct - spt),
+        "analytical_seconds": analytical_seconds,
+        "numerical_seconds": numerical_seconds,
+        "FD_eigensolve_seconds": fd_seconds,
+        "FD_eigensolves": 1,
         "dk_over_k_SPT": spt * fraction,
         "dk_over_k_direct": relative_dk,
-        "k_perturbed": perturbed_solution.k,
+        "k_perturbed": k_perturbed,
     }
 
 
