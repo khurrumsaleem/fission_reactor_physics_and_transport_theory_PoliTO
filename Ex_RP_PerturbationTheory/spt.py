@@ -66,6 +66,11 @@ def operators(model, b2):
 
 
 def _dominant_eigenpair(matrix):
+    # in a real problem, np.linalg.eig is replaced by the power iteration method,
+    # which includes the outer-inner iteration scheme discussed in the lecture
+    # about the numerical solution of the S_N problem.
+    # Here we use linalg.eig as the matrix is small and the eigenvalue problem is well-conditioned.
+
     values, vectors = np.linalg.eig(matrix)
     physical = np.isfinite(values) & (np.abs(values.imag) < 1.0e-8) & (values.real > 0.0)
     if not np.any(physical):
@@ -79,12 +84,15 @@ def _dominant_eigenpair(matrix):
 def solve_direct_adjoint(model, b2):
     """Solve direct and adjoint k problems and pair the dominant physical mode."""
     A, F = operators(model, b2)
+    # usually solving for the direct and adjoint fluxes is expensive (in a full-scale problem)
     k, phi = _dominant_eigenpair(np.linalg.solve(A, F))
     k_adj, adjoint = _dominant_eigenpair(np.linalg.solve(A.T, F.T))
 
     if not np.isclose(k, k_adj, rtol=2.0e-8, atol=1.0e-12):
         raise RuntimeError(f"Direct and adjoint eigenvalues differ: {k} vs {k_adj}.")
-    if phi.sum() < 0.0:
+    # I normalise because I want the eigenvector to be positive, but the sign is arbitrary. Why? 
+    # Because we are solving an eigenvalue problem, whose solution has one degree of freedom/arbitrary constant
+    if phi.sum() < 0.0: 
         phi *= -1.0
     phi /= phi.sum()
 
@@ -94,7 +102,9 @@ def solve_direct_adjoint(model, b2):
         denominator *= -1.0
     if abs(denominator) < 1.0e-15:
         raise RuntimeError("Direct and adjoint modes have zero fission-weighted overlap.")
-    adjoint /= denominator  # adjoint.T F phi = 1
+    # convenient normalisation for the sensitivity formula, the denominator is 1!
+    # This avoids us evaluating the integral at the denominator a lot of times
+    adjoint /= denominator  # adjoint.T F phi = 1 
 
     direct_residual = np.linalg.norm(F @ phi - k * A @ phi) / np.linalg.norm(F @ phi)
     adjoint_residual = np.linalg.norm(F.T @ adjoint - k * A.T @ adjoint) / np.linalg.norm(F.T @ adjoint)
