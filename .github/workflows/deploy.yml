@@ -69,6 +69,15 @@ jobs:
             --lite-dir . \
             --contents Ex_RP_multiphysics \
             --output-dir dist/Ex_RP_multiphysics
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          config_path = Path('dist/Ex_RP_multiphysics/jupyter-lite.json')
+          config = json.loads(config_path.read_text(encoding='utf-8'))
+          config['jupyter-config-data']['contentsStorageName'] = 'RPTT PoliTO Ex_RP_multiphysics v1'
+          config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
           cp pages-index.html dist/index.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
