@@ -1,0 +1,136 @@
+{
+  "simulation_options": {
+    "type": "transient",
+    "model": "core_only",
+    "t_transient": 30,
+    "solver": "built-in",
+    "save_csv": false,
+    "gap_conductance": "URGAP",
+    "decay_heat": true
+  },
+  "materials": {
+    "fuel": "MOX",
+    "gap": "He",
+    "cladding": "15T",
+    "coolant": "Pb"
+  },
+  "geometry": {
+    "core": {
+      "h_active": 650.0,
+      "rf_h": 0.8,
+      "rf": 4.4,
+      "rcl_in": 4.55,
+      "rcl_out": 5.15,
+      "pins_pitch": 13.6,
+      "N_pins_per_ass": 127,
+      "N_ass": 162,
+      "flat_to_flat_in": 154.0
+    }
+  },
+  "fuel_params": {
+    "power_in_fuel_SA": 97.0,
+    "porosity": 4.5,
+    "porosity_hot": 6.0,
+    "enrichment_at": 24.5,
+    "O/M_U": 1.98,
+    "O/M_Pu": 1.98,
+    "burnup_at": 4.0,
+    "burnup_at_hot": 9.0,
+    "U_vector": {
+      "U234": 0.002,
+      "U235": 0.3,
+      "U236": 0.008,
+      "U238": 99.69
+    },
+    "Pu_vector": {
+      "Pu238": 2.5,
+      "Pu239": 55.0,
+      "Pu240": 27.5,
+      "Pu241": 7.0,
+      "Pu242": 8.0
+    }
+  },
+  "kinetics": {
+    "P0": 280000000.0,
+    "fuel_state": "equilibrium",
+    "Lambda": 6e-07,
+    "lambda_i": [
+      0.0125,
+      0.0283,
+      0.0425,
+      0.133,
+      0.2925,
+      0.6665,
+      1.6348,
+      3.5546
+    ],
+    "beta_i": [
+      6.5e-05,
+      0.00056,
+      0.00022,
+      0.00051,
+      0.00104,
+      0.0004,
+      0.00036,
+      0.00015
+    ]
+  },
+  "core": {
+    "gap_closure": 80,
+    "gap_closure_hot": 90,
+    "Xe_fraction": 85,
+    "Kr_fraction": 15,
+    "fuel_roughness": 2e-06,
+    "clad_roughness": 1e-06
+  },
+  "decay_heat": {},
+  "pin": {
+    "f_ax_max": 1.12,
+    "axial_shape": "cosine",
+    "hot_fuel": {
+      "f_ax": 1.12,
+      "f_r": 1.3
+    },
+    "hot_cladding": {
+      "z_fraction": 1.0,
+      "f_r": 1.3
+    }
+  },
+  "reactivity_function": {
+    "type": "ramp",
+    "value": 0.0008,
+    "ramp_time": 10.0
+  },
+  "source_function": {
+    "type": "constant",
+    "value": 0.0
+  },
+  "feedback": {
+    "doppler": {
+      "value": -600,
+      "type": "log",
+      "driver": "Tf_avg"
+    },
+    "fuel_ax_exp": {
+      "value": -0.18,
+      "driver": "Tf_avg"
+    },
+    "clad_exp": {
+      "value": 0.04,
+      "driver": "Tcl_avg"
+    },
+    "cool_exp": {
+      "value": -0.3,
+      "driver": "Tc_avg"
+    },
+    "wrapper_exp": {
+      "value": 0.03,
+      "driver": "Tc_avg"
+    }
+  },
+  "RCS": {
+    "Tc_in0": 663.15,
+    "m_dot0": 24000.0,
+    "f_mdot_max": 1.15
+  }
+}
